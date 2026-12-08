@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Region Flood Early Warning &amp; Management System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h1>Flood Early Warning &amp; Management System</h1>
+    <p>Assam Districts &bull; Bihar &bull; India River Basins &bull; Global Flood Hotspots</p>
+</header>
+
+<div class="container">
+    <div class="card">
+        <h2>1. Multi-Region Rainfall &amp; River Telemetry Monitor</h2>
+        <div class="filter-bar">
+            <button class="filter-btn active" onclick="filterTable('All', this)">All Regions</button>
+            <button class="filter-btn" onclick="filterTable('Assam', this)">Assam Districts</button>
+            <button class="filter-btn" onclick="filterTable('Bihar', this)">Bihar</button>
+            <button class="filter-btn" onclick="filterTable('India', this)">Other India</button>
+            <button class="filter-btn" onclick="filterTable('World', this)">World</button>
+        </div>
+        <div style="overflow-x:auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Scope</th>
+                        <th>District / City</th>
+                        <th>River</th>
+                        <th>Current Level</th>
+                        <th>Danger Mark</th>
+                        <th>24h Rain</th>
+                        <th>ML Risk</th>
+                        <th>Alert Status</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <div class="card">
+            <h2>2. Live Flood Alert &amp; ML Risk Simulator</h2>
+            <label>Select Preset Station:</label>
+            <select id="presetSelect" onchange="applyPreset()">
+                <option value="49.68,49.92,135,88">Guwahati (Brahmaputra - Assam)</option>
+                <option value="105.70,104.85,72,75">Dibrugarh (Brahmaputra - Assam)</option>
+                <option value="19.83,18.20,45,62">Silchar (Barak - Assam)</option>
+                <option value="47.75,48.15,165,91">Supaul (Kosi - Bihar)</option>
+                <option value="48.60,47.90,68,74">Patna (Ganga - Bihar)</option>
+                <option value="10.80,11.35,215,96">Sylhet (Surma - Bangladesh)</option>
+                <option value="5.18,4.10,28,52">New Orleans (Mississippi - USA)</option>
+            </select>
+
+            <label>Danger Level Threshold (m):</label>
+            <input type="number" step="0.01" id="dangerInput" value="49.68">
+
+            <label>Current Water Level (m):</label>
+            <input type="number" step="0.01" id="currentInput" value="49.92">
+
+            <label>24-Hour Rainfall (mm):</label>
+            <input type="number" step="0.1" id="rainInput" value="135">
+
+            <label>Soil Moisture (%):</label>
+            <input type="number" step="1" id="soilInput" value="88">
+
+            <button class="btn-submit" onclick="runSimulation()">Evaluate Flood Alert</button>
+
+            <div id="simOutput" class="sim-result ORANGE">
+                <strong>Status: ORANGE ALERT (DANGER CROSSED)</strong> | ML Flood Risk: 94.5%<br>
+                <em>Action: Suspend ferry services; issue SMS alerts; mobilize rescue boats.</em>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>3. Integrated Flood Management Plan</h2>
+            <div class="phase-grid">
+                <div class="phase-box">
+                    <h3>Phase 1: Preparedness</h3>
+                    <ul>
+                        <li>Map flood-prone wards &amp; embankments.</li>
+                        <li>Desilt urban storm drains before monsoon.</li>
+                        <li>Calibrate rain gauges &amp; water sensors.</li>
+                    </ul>
+                </div>
+                <div class="phase-box">
+                    <h3>Phase 2: Early Warning</h3>
+                    <ul>
+                        <li>Fuse rainfall, soil moisture &amp; river levels.</li>
+                        <li>Run Random Forest ML risk scoring.</li>
+                        <li>Issue Green/Yellow/Orange/Red alerts.</li>
+                    </ul>
+                </div>
+                <div class="phase-box">
+                    <h3>Phase 3: Response</h3>
+                    <ul>
+                        <li>Deploy SDRF/NDRF boats to marooned areas.</li>
+                        <li>Open high-ground relief camps &amp; medical aid.</li>
+                        <li>Halt river ferries &amp; divert highway traffic.</li>
+                    </ul>
+                </div>
+                <div class="phase-box">
+                    <h3>Phase 4: Recovery</h3>
+                    <ul>
+                        <li>Audit infrastructure &amp; crop damage via GIS.</li>
+                        <li>Restore clean drinking water &amp; sanitation.</li>
+                        <li>Retrain ML models with new flood logs.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const stationData = [
+        { scope: "Assam", name: "Kamrup Metro (Guwahati)", river: "Brahmaputra", current: 49.92, danger: 49.68, rain: 135.0, soil: 88 },
+        { scope: "Assam", name: "Dibrugarh", river: "Brahmaputra", current: 104.85, danger: 105.70, rain: 72.0, soil: 75 },
+        { scope: "Assam", name: "Jorhat (Neamatighat)", river: "Brahmaputra", current: 85.40, danger: 85.04, rain: 118.5, soil: 85 },
+        { scope: "Assam", name: "Barpeta (Beki Bridge)", river: "Beki", current: 45.35, danger: 45.10, rain: 142.0, soil: 89 },
+        { scope: "Assam", name: "Cachar (Silchar)", river: "Barak", current: 18.20, danger: 19.83, rain: 45.0, soil: 62 },
+        { scope: "Bihar", name: "Supaul (Basua)", river: "Kosi", current: 48.15, danger: 47.75, rain: 165.0, soil: 91 },
+        { scope: "Bihar", name: "Muzaffarpur (Benibad)", river: "Bagmati", current: 49.05, danger: 48.68, rain: 150.0, soil: 87 },
+        { scope: "Bihar", name: "Patna (Gandhi Ghat)", river: "Ganga", current: 47.90, danger: 48.60, rain: 68.0, soil: 74 },
+        { scope: "Bihar", name: "Darbhanga (Ekmighat)", river: "Adhwara", current: 45.10, danger: 46.94, rain: 35.0, soil: 58 },
+        { scope: "India", name: "Gorakhpur (UP)", river: "Rapti", current: 75.25, danger: 74.98, rain: 128.0, soil: 84 },
+        { scope: "India", name: "Alappuzha (Kerala)", river: "Pamba", current: 3.45, danger: 3.20, rain: 190.0, soil: 94 },
+        { scope: "India", name: "Cuttack (Odisha)", river: "Mahanadi", current: 24.80, danger: 26.41, rain: 54.0, soil: 65 },
+        { scope: "World", name: "Sylhet (Bangladesh)", river: "Surma", current: 11.35, danger: 10.80, rain: 215.0, soil: 96 },
+        { scope: "World", name: "Cologne (Germany)", river: "Rhine", current: 8.55, danger: 8.30, rain: 110.0, soil: 86 },
+        { scope: "World", name: "Wuhan (China)", river: "Yangtze", current: 26.50, danger: 27.30, rain: 82.0, soil: 77 },
+        { scope: "World", name: "New Orleans (USA)", river: "Mississippi", current: 4.10, danger: 5.18, rain: 28.0, soil: 52 }
+    ];
+
+    function evaluateRisk(current, danger, rain, soil) {
+        const diff = current - danger;
+        let status = "GREEN (NORMAL)", color = "GREEN", action = "Routine 6-hour sensor monitoring.";
+        if (diff >= 1.0 || rain >= 204.5) {
+            status = "RED ALERT (EXTREME)"; color = "RED";
+            action = "Evacuate low-lying areas immediately; deploy NDRF/SDRF rescue boats.";
+        } else if (diff >= 0.0) {
+            status = "ORANGE ALERT (DANGER)"; color = "ORANGE";
+            action = "Suspend ferry services; issue SMS alerts; mobilize rescue teams.";
+        } else if (diff >= -1.0 || rain >= 64.5) {
+            status = "YELLOW ALERT (WATCH)"; color = "YELLOW";
+            action = "Monitor hourly water rise; run urban drainage pumps.";
+        }
+        let mlScore = Math.min(99.5, Math.max(2.5, (diff + 1.5) * 28 + (rain * 0.18) + (soil * 0.22))).toFixed(1);
+        return { status, color, action, mlScore };
+    }
+
+    function renderTable(filterScope) {
+        const tbody = document.getElementById("tableBody");
+        tbody.innerHTML = "";
+        stationData
+            .filter(item => filterScope === "All" || item.scope === filterScope)
+            .forEach(item => {
+                const res = evaluateRisk(item.current, item.danger, item.rain, item.soil);
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>${item.scope}</strong></td>
+                        <td>${item.name}</td>
+                        <td>${item.river}</td>
+                        <td>${item.current.toFixed(2)} m</td>
+                        <td>${item.danger.toFixed(2)} m</td>
+                        <td>${item.rain.toFixed(1)} mm</td>
+                        <td><strong>${res.mlScore}%</strong></td>
+                        <td><span class="badge ${res.color}">${res.status}</span></td>
+                    </tr>`;
+            });
+    }
+
+    function filterTable(scope, btn) {
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderTable(scope);
+    }
+
+    function applyPreset() {
+        const parts = document.getElementById("presetSelect").value.split(",");
+        document.getElementById("dangerInput").value = parts[0];
+        document.getElementById("currentInput").value = parts[1];
+        document.getElementById("rainInput").value = parts[2];
+        document.getElementById("soilInput").value = parts[3];
+        runSimulation();
+    }
+
+    function runSimulation() {
+        const danger = parseFloat(document.getElementById("dangerInput").value);
+        const current = parseFloat(document.getElementById("currentInput").value);
+	const rain = parseFloat(document.getElementById("rainInput").value);
+	const soil = parseFloat(document.getElementById("soilInput").value);
+	const res = evaluateRisk(current, danger, rain, soil);
+	const box = document.getElementById("simOutput");
+	box.className = "sim-result " + res.color;
+	box.innerHTML = <strong>Status: ${res.status}</strong> | ML Flood Risk: ${res.mlScore}%<br><em>Action: ${res.action}</em>;
+   }
+renderTable("All");

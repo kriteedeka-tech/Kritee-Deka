@@ -1,0 +1,6 @@
+Date,Station,Local_Rain_mm,Upstream_Rain_mm,River_Level_m,Soil_Moisture_Pct,ML_Flood_Risk_Pct,Rain_Category,Alert_Status,Action_Plan
+2026-05-20,Guwahati,14.2,22.0,45.8,42.0,0.8,Light Rain,GREEN (NORMAL),Routine 6-hour telemetry logging and embankment inspection.
+2026-06-12,Guwahati,68.5,85.0,48.75,74.0,69.2,Heavy Rain,YELLOW ALERT (WATCH),Activate 24/7 control room; run urban dewatering pumps; monitor hourly river gauge rise.
+2026-06-28,Guwahati,124.0,155.0,49.82,86.0,100.0,Very Heavy Rain,ORANGE ALERT (DANGER),Suspend ferry services; issue CAP-SMS warnings; mobilize district rescue teams & medical units.
+2026-07-14,Guwahati,212.4,245.0,51.52,95.0,100.0,Extremely Heavy Rain,RED ALERT (EXTREME),Immediate evacuation of low-lying wards; deploy NDRF/SDRF rescue boats; open all relief camps.
+2026-08-05,Guwahati,45.0,60.0,48.1,68.0,0.0,Moderate Rain,GREEN (NORMAL),Routine 6-hour telemetry logging and embankment inspection.
